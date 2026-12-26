@@ -1,7 +1,6 @@
 class BankAccount:
     def __init__(self, owner, balance, is_active=True):
         self.owner = owner
-        # is_active باید قبل از balance باشه چون setter ازش استفاده می‌کنه
         self.is_active = is_active
         self._history = []
         self.balance = balance
@@ -13,43 +12,42 @@ class BankAccount:
     @balance.setter
     def balance(self, value):
         if not self.is_active:
-            raise ValueError("حساب مسدود است")
+            raise ValueError("Account is blocked.")
         if value < 0:
-            raise ValueError("موجودی نمی‌تواند منفی باشد")
+            raise ValueError("Balance cannot be negative.")
         self._balance = value
 
     @property
     def history(self):
-        # کپی برمی‌گردونیم که لیست اصلی از بیرون تغییر نکنه
         return self._history.copy()
 
     def deposit(self, amount):
         if amount <= 0:
-            raise ValueError("مبلغ واریز باید بیشتر از صفر باشد")
+            raise ValueError("Deposit amount must be greater than zero.")
         self.balance += amount
         self._history.append(f"Deposit: {amount}")
 
     def withdraw(self, amount):
         if amount <= 0:
-            raise ValueError("مبلغ برداشت باید بیشتر از صفر باشد")
+            raise ValueError("Withdrawal amount must be greater than zero.")
         if amount > self.balance:
-            raise ValueError("موجودی کافی نیست")
+            raise ValueError("Insufficient balance.")
         self.balance -= amount
         self._history.append(f"Withdraw: {amount}")
 
     def account_close(self):
         self.is_active = False
 
-    def __len__(self):
+    def __len__(self): 
         return len(self._history)
 
     def __getitem__(self, index):
-        return self._history[index]
+        return self._history[index] 
 
     def __str__(self):
-        return f"حساب {self.owner} | موجودی: {self.balance} تومان"
+        return f"Account: {self.owner} | Balance: {self.balance} Toman"
 
-    def __repr__(self):
+    def __repr__(self): 
         return f"BankAccount({self.owner!r}, {self.balance})"
 
     def __eq__(self, other):
@@ -67,64 +65,57 @@ class BankAccount:
         return self
 
     def __float__(self):
-        return float(self.balance)
+        return float(self.balance) 
 
     def __bool__(self):
         return self.is_active and self.balance > 0
 
 
 def main():
-    # ۱. ساخت حساب
     account = BankAccount("Ali", 5000)
     print(account)
     print(repr(account))
 
-    # ۲. واریز، برداشت و تاریخچه
     account.deposit(2000)
     account.withdraw(1000)
-    print(account.history)
-    print("تعداد تراکنش‌ها:", len(account))
-    print("اولین تراکنش:", account[0])
+    print("Transaction history:", account.history)
+    print("Number of transactions:", len(account))
+    print("First transaction:", account[0])
 
-    # ۳. موجودی منفی
     try:
         account.balance = -500
     except ValueError as e:
-        print("خطا:", e)
+        print("Error:", e)  
 
-    # برداشت بیشتر از موجودی
     try:
         account.withdraw(100000)
     except ValueError as e:
-        print("خطا:", e)
+        print("Error:", e)
 
-    # ۴. حساب دوم
     acc2 = BankAccount("Reza", 3000)
     print(acc2)
 
-    # ۵. مقایسه
-    print(account == acc2)
-    print(account > acc2)
+    print("Equal balances:", account == acc2)
+    print("First account has a higher balance:", account > acc2)
 
-    # ۶. جمع دو حساب
     acc3 = account + acc2
     print(acc3)
     acc3 += 1000
     print(acc3)
 
-    # ۷. غیرفعال کردن حساب
     account.account_close()
+
     try:
         account.deposit(500)
     except ValueError as e:
-        print("خطا:", e)
+        print("Error:", e)
 
-    # ۸. تبدیل به float و وضعیت منطقی
-    print(float(account))
+    print("Balance as float:", float(account))
+
     if account:
-        print("حساب فعال است و موجودی دارد")
+        print("Account is active and has a positive balance.")
     else:
-        print("حساب غیرفعال است یا موجودی ندارد")
+        print("Account is inactive or has no balance.")
 
 
 if __name__ == "__main__":
